@@ -1,0 +1,194 @@
+ <!-- Sierpiński triangle -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sierpiński Triangle – Chaos Game</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #0f1220, #060812);
+      color: #ffffff;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      display: flex;
+      gap: 40px;
+      padding: 30px;
+    }
+
+    /* LEFT PANEL */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 260px;
+    }
+
+    h1 {
+      font-size: 26px;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    label {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    input {
+      padding: 10px 12px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: #4cafef;
+      color: #000;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: #6cc6ff;
+    }
+
+    small {
+      opacity: 0.6;
+    }
+
+    /* RIGHT PANEL */
+    canvas {
+      background: #000;
+      border-radius: 14px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.7);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- LEFT -->
+  <div class="controls">
+    <h1>Sierpiński Triangle</h1>
+
+    <label for="pointsInput">How many points?</label>
+    <input id="pointsInput" type="number" min="100" value="5000" />
+
+    <button id="startBtn">Start</button>
+    <small>Press Enter to start</small>
+  </div>
+
+  <!-- RIGHT -->
+  <canvas id="canvas" width="700" height="600"></canvas>
+</div>
+
+<script>
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  const input = document.getElementById("pointsInput");
+  const button = document.getElementById("startBtn");
+
+  /* --- Equilateral Triangle Vertices --- */
+  const vertices = [
+    { x: canvas.width / 2, y: 40 },
+    { x: 60, y: canvas.height - 40 },
+    { x: canvas.width - 60, y: canvas.height - 40 }
+  ];
+
+  /* --- Draw Triangle Edges --- */
+  function drawTriangleEdges() {
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(vertices[0].x, vertices[0].y);
+    ctx.lineTo(vertices[1].x, vertices[1].y);
+    ctx.lineTo(vertices[2].x, vertices[2].y);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  /* --- Uniform Random Point Inside Triangle --- */
+  function randomPointInTriangle(A, B, C) {
+    let r1 = Math.random();
+    let r2 = Math.random();
+
+    if (r1 + r2 > 1) {
+      r1 = 1 - r1;
+      r2 = 1 - r2;
+    }
+
+    return {
+      x: A.x + r1 * (B.x - A.x) + r2 * (C.x - A.x),
+      y: A.y + r1 * (B.y - A.y) + r2 * (C.y - A.y)
+    };
+  }
+
+  /* --- Main Simulation --- */
+  function start() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawTriangleEdges();
+
+    const totalPoints = Math.max(1, Number(input.value));
+
+    let current = randomPointInTriangle(
+      vertices[0],
+      vertices[1],
+      vertices[2]
+    );
+
+    let drawn = 0;
+
+    // Adaptive speed
+    let pointsPerFrame;
+    if (totalPoints < 1000) pointsPerFrame = 1;
+    else if (totalPoints < 5000) pointsPerFrame = 5;
+    else if (totalPoints < 20000) pointsPerFrame = 30;
+    else pointsPerFrame = 150;
+
+    function animate() {
+      for (let i = 0; i < pointsPerFrame && drawn < totalPoints; i++) {
+        const target = vertices[Math.floor(Math.random() * 3)];
+
+        current = {
+          x: (current.x + target.x) / 2,
+          y: (current.y + target.y) / 2
+        };
+
+        ctx.fillStyle = "#00e5ff";
+        ctx.fillRect(current.x, current.y, 1, 1);
+        drawn++;
+      }
+
+      if (drawn < totalPoints) {
+        requestAnimationFrame(animate);
+      }
+    }
+
+    animate();
+  }
+
+  /* --- Controls --- */
+  button.addEventListener("click", start);
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") start();
+  });
+
+  drawTriangleEdges();
+</script>
+
+</body>
+</html>
